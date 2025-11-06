@@ -40,12 +40,10 @@ public class RestExternalWorkerJobAcquireBuilder extends BaseExternalWorkerJobAc
 
     protected final Logger logger = LoggerFactory.getLogger(getClass());
 
-    protected final String workerId;
     protected final RestInvoker restInvoker;
     protected final ObjectMapper objectMapper;
 
-    public RestExternalWorkerJobAcquireBuilder(String workerId, RestInvoker restInvoker, ObjectMapper objectMapper) {
-        this.workerId = workerId;
+    public RestExternalWorkerJobAcquireBuilder(RestInvoker restInvoker, ObjectMapper objectMapper) {
         this.restInvoker = restInvoker;
         this.objectMapper = objectMapper;
     }

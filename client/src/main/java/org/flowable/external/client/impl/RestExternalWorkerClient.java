@@ -24,19 +24,17 @@ import org.flowable.external.client.ExternalWorkerJobFailureBuilder;
  */
 public class RestExternalWorkerClient implements ExternalWorkerClient {
 
-    protected final String workerId;
     protected final RestInvoker restInvoker;
     protected final ObjectMapper objectMapper;
 
-    public RestExternalWorkerClient(String workerId, RestInvoker restInvoker, ObjectMapper objectMapper) {
-        this.workerId = workerId;
+    public RestExternalWorkerClient(RestInvoker restInvoker, ObjectMapper objectMapper) {
         this.restInvoker = restInvoker;
         this.objectMapper = objectMapper;
     }
 
     @Override
     public ExternalWorkerJobAcquireBuilder createJobAcquireBuilder() {
-        return new RestExternalWorkerJobAcquireBuilder(workerId, restInvoker, objectMapper);
+        return new RestExternalWorkerJobAcquireBuilder(restInvoker, objectMapper);
     }
 
     @Override
@@ -49,12 +47,12 @@ public class RestExternalWorkerClient implements ExternalWorkerClient {
         return new RestExternalWorkerFailureBuilder(job, restInvoker, objectMapper);
     }
 
-    public static ExternalWorkerClient create(String workerId, RestInvoker restInvoker) {
-        return create(workerId, restInvoker, new ObjectMapper());
+    public static ExternalWorkerClient create(RestInvoker restInvoker) {
+        return create(restInvoker, new ObjectMapper());
     }
 
-    public static ExternalWorkerClient create(String workerId, RestInvoker restInvoker, ObjectMapper objectMapper) {
-        return new RestExternalWorkerClient(workerId, restInvoker, objectMapper);
+    public static ExternalWorkerClient create(RestInvoker restInvoker, ObjectMapper objectMapper) {
+        return new RestExternalWorkerClient(restInvoker, objectMapper);
     }
 
 }

@@ -23,6 +23,13 @@ import java.util.List;
 public interface ExternalWorkerJobAcquireBuilder {
 
     /**
+     * The id of the worker that should acquire the jobs.
+     *
+     * @param workerId the id of the worker
+     */
+    ExternalWorkerJobAcquireBuilder workerId(String workerId);
+
+    /**
      * The topic for the requested jobs
      *
      * @param topic the topic of the jobs

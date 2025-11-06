@@ -72,6 +72,7 @@ class ExternalWorkerAutoConfigurationTest {
                     assertThat(restInvoker).isInstanceOf(JavaHttpClientRestInvoker.class);
 
                     WorkerJobListenerContainer container = getContainer(context, "flowableWorkerContainerFactory");
+                    assertThat(container.getWorkerId()).isNotBlank();
                     assertThat(container.getConcurrency()).isEqualTo(1);
                     assertThat(container.getLockDuration()).isEqualTo(Duration.ofMinutes(5));
                     assertThat(container.getNumberOfRetries()).isEqualTo(5);
@@ -85,6 +86,7 @@ class ExternalWorkerAutoConfigurationTest {
         contextRunner
                 .withPropertyValues(
                         "flowable.external.worker.rest.authentication.type=none",
+                        "flowable.external.worker.worker-id=test-worker",
                         "flowable.external.worker.concurrency=2",
                         "flowable.external.worker.lock-duration=10m",
                         "flowable.external.worker.number-of-retries=3",
@@ -101,6 +103,7 @@ class ExternalWorkerAutoConfigurationTest {
                     assertThat(restInvoker).isInstanceOf(JavaHttpClientRestInvoker.class);
 
                     WorkerJobListenerContainer container = getContainer(context, "flowableWorkerContainerFactory");
+                    assertThat(container.getWorkerId()).isEqualTo("test-worker");
                     assertThat(container.getConcurrency()).isEqualTo(2);
                     assertThat(container.getLockDuration()).isEqualTo(Duration.ofMinutes(10));
                     assertThat(container.getNumberOfRetries()).isEqualTo(3);

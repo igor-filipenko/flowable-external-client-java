@@ -23,11 +23,21 @@ import org.flowable.external.client.ExternalWorkerJobAcquireBuilder;
  */
 public abstract class BaseExternalWorkerJobAcquireBuilder implements ExternalWorkerJobAcquireBuilder {
 
+    protected String workerId;
     protected String topic;
     protected Duration lockDuration;
     protected String scopeType;
     protected int numberOfTasks;
     protected int numberOfRetries;
+
+    @Override
+    public ExternalWorkerJobAcquireBuilder workerId(String workerId) {
+        if (workerId == null || workerId.isEmpty()) {
+            throw new IllegalArgumentException("workerId is empty");
+        }
+        this.workerId = workerId;
+        return this;
+    }
 
     @Override
     public ExternalWorkerJobAcquireBuilder topic(String topic) {

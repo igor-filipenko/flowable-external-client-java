@@ -58,6 +58,7 @@ public class ExternalWorkerAutoConfiguration {
 
         PropertyMapper propertyMapper = PropertyMapper.get()
                 .alwaysApplyingWhenNonNull();
+        propertyMapper.from(properties.getWorkerId()).to(workContainerFactory::setWorkerId);
         propertyMapper.from(properties.getConcurrency()).to(workContainerFactory::setConcurrency);
         propertyMapper.from(properties.getLockDuration()).to(workContainerFactory::setLockDuration);
         propertyMapper.from(properties.getNumberOfRetries()).to(workContainerFactory::setNumberOfRetries);
@@ -69,7 +70,7 @@ public class ExternalWorkerAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     public ExternalWorkerClient externalWorkerClient(RestInvoker restInvoker, ObjectProvider<ObjectMapper> objectMapper) {
-        return RestExternalWorkerClient.create(properties.getWorkerId(), restInvoker, objectMapper.getIfAvailable(ObjectMapper::new));
+        return RestExternalWorkerClient.create(restInvoker, objectMapper.getIfAvailable(ObjectMapper::new));
     }
 
     @Configuration(proxyBeanMethods = false)

@@ -806,8 +806,8 @@ class FlowableWorkerTest {
             context.start();
             ConcurrentWorker worker = context.getBean(ConcurrentWorker.class);
             StubRestInvoker restInvoker = context.getBean(StubRestInvoker.class);
-            restInvoker.addAcquireJob("job-1", "test-worker");
-            restInvoker.addAcquireJob("job-2", "test-worker");
+            restInvoker.addAcquireJob("job-1", "test-worker:1");
+            restInvoker.addAcquireJob("job-2", "test-worker:2");
 
             await()
                     .atMost(Duration.ofSeconds(1))
@@ -821,14 +821,11 @@ class FlowableWorkerTest {
                     .containsExactlyInAnyOrder("job-1", "job-2");
 
             assertThat(restInvoker.getAcquireJobsRequests())
-                    .allSatisfy(request -> assertThatJson(request.body())
-                            .when(Option.IGNORING_EXTRA_FIELDS)
-                            .isEqualTo("""
-                                    {
-                                      workerId: 'test-worker',
-                                      topic: 'concurrentTopic'
-                                    }
-                                    """));
+                    .allSatisfy(request -> {
+                        assertThatJson(request.body()).node("topic").isEqualTo("concurrentTopic");
+                        String workerId = request.body().path("workerId").asText();
+                        assertThat(workerId).startsWith("test-worker:");
+                    });
 
             assertThat(restInvoker.getCompleteJobRequests())
                     .hasSize(2);
@@ -844,6 +841,7 @@ class FlowableWorkerTest {
         public FlowableWorkerContainerFactory<?> flowableWorkerContainerFactory(ExternalWorkerClient client) {
             DefaultFlowableWorkerContainerFactory factory = new DefaultFlowableWorkerContainerFactory();
             factory.setExternalWorkerClient(client);
+            factory.setWorkerId("test-worker");
             factory.setPollingInterval(Duration.ofSeconds(10));
             return factory;
         }
@@ -857,6 +855,7 @@ class FlowableWorkerTest {
         public FlowableWorkerContainerFactory<?> flowableWorkerContainerFactory(ExternalWorkerClient client) {
             DefaultFlowableWorkerContainerFactory factory = new DefaultFlowableWorkerContainerFactory();
             factory.setExternalWorkerClient(client);
+            factory.setWorkerId("test-worker");
             factory.setPollingInterval(Duration.ofSeconds(1));
             factory.setNumberOfTasks(2);
             factory.setNumberOfRetries(4);

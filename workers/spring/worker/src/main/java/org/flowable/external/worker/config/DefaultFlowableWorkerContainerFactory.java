@@ -28,6 +28,7 @@ public class DefaultFlowableWorkerContainerFactory implements FlowableWorkerCont
 
     protected Duration pollingInterval;
     protected Integer concurrency;
+    protected String workerId;
 
     protected Duration lockDuration;
     protected Integer numberOfTasks;
@@ -46,6 +47,16 @@ public class DefaultFlowableWorkerContainerFactory implements FlowableWorkerCont
         Assert.notNull(pollingInterval, "pollingInterval must not be null");
         Assert.state(!pollingInterval.isNegative() && !pollingInterval.isZero(), "pollingInterval must be positive");
         this.pollingInterval = pollingInterval;
+    }
+
+    /**
+     * Specify the id of the worker.
+     *
+     * @param workerId the id of the worker that would be used for polling jobs
+     */
+    public void setWorkerId(String workerId) {
+        Assert.hasText(workerId, "workerId must not be empty");
+        this.workerId = workerId;
     }
 
     /**
@@ -91,6 +102,10 @@ public class DefaultFlowableWorkerContainerFactory implements FlowableWorkerCont
     @Override
     public WorkerJobListenerContainer createWorkerContainer(FlowableWorkerEndpoint endpoint) {
         WorkerJobListenerContainer container = new WorkerJobListenerContainer(externalWorkerClient);
+
+        if (workerId != null) {
+            container.setWorkerId(workerId);
+        }
 
         if (concurrency != null) {
             container.setConcurrency(concurrency);

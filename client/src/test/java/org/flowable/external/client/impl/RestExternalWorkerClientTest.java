@@ -52,7 +52,7 @@ class RestExternalWorkerClientTest {
     void setUp() {
         restInvoker = new TestRestInvoker();
         objectMapper = new ObjectMapper();
-        client = RestExternalWorkerClient.create("test-worker", restInvoker, objectMapper);
+        client = RestExternalWorkerClient.create(restInvoker, objectMapper);
     }
 
     @Test
@@ -91,7 +91,10 @@ class RestExternalWorkerClientTest {
                   }
                 ]
                 """);
-        List<AcquiredExternalWorkerJob> jobs = client.createJobAcquireBuilder().topic("customer").acquireAndLock();
+        List<AcquiredExternalWorkerJob> jobs = client.createJobAcquireBuilder()
+                .workerId("test-worker")
+                .topic("customer")
+                .acquireAndLock();
 
         assertThat(restInvoker.path).isEqualTo("/acquire/jobs");
         assertThatJson(restInvoker.body)
@@ -156,7 +159,10 @@ class RestExternalWorkerClientTest {
                   }
                 ]
                 """);
-        List<AcquiredExternalWorkerJob> jobs = client.createJobAcquireBuilder().topic("customer").acquireAndLock();
+        List<AcquiredExternalWorkerJob> jobs = client.createJobAcquireBuilder()
+                .workerId("test-worker")
+                .topic("customer")
+                .acquireAndLock();
 
         assertThat(restInvoker.path).isEqualTo("/acquire/jobs");
         assertThatJson(restInvoker.body)
@@ -177,6 +183,7 @@ class RestExternalWorkerClientTest {
     void acquireJobsWithAllParameters() {
         restInvoker.response = new TestRestResponse(200, "[]");
         client.createJobAcquireBuilder()
+                .workerId("test-worker")
                 .topic("customer")
                 .lockDuration(Duration.ofMinutes(1))
                 .numberOfTasks(4)
@@ -200,6 +207,7 @@ class RestExternalWorkerClientTest {
     void acquireOnlyCmmnJobs() {
         restInvoker.response = new TestRestResponse(200, "[]");
         client.createJobAcquireBuilder()
+                .workerId("test-worker")
                 .topic("customer")
                 .onlyCmmn()
                 .acquireAndLock();
@@ -219,6 +227,7 @@ class RestExternalWorkerClientTest {
     void acquireOnlyBpmnJobs() {
         restInvoker.response = new TestRestResponse(200, "[]");
         client.createJobAcquireBuilder()
+                .workerId("test-worker")
                 .topic("customer")
                 .onlyBpmn()
                 .acquireAndLock();
@@ -238,6 +247,7 @@ class RestExternalWorkerClientTest {
     void acquireCustomScopeTypeJobs() {
         restInvoker.response = new TestRestResponse(200, "[]");
         client.createJobAcquireBuilder()
+                .workerId("test-worker")
                 .topic("customer")
                 .scopeType("dummy")
                 .acquireAndLock();

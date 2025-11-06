@@ -28,7 +28,7 @@ public class DefaultTestConfiguration {
 
     @Bean
     public ExternalWorkerClient externalWorkerClient(RestInvoker restInvoker, ObjectMapper objectMapper) {
-        return RestExternalWorkerClient.create("test-worker", restInvoker, objectMapper);
+        return RestExternalWorkerClient.create(restInvoker, objectMapper);
     }
 
     @Bean

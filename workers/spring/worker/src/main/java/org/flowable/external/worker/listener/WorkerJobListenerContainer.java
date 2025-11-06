@@ -74,6 +74,7 @@ public class WorkerJobListenerContainer implements FlowableWorkerContainer, Bean
     protected int shutdownTimeout = 10_000; // 10 seconds
 
     protected String topic;
+    protected String workerId;
     protected Duration lockDuration = Duration.ofMinutes(5);
     protected int numberOfRetries = 5;
     protected int numberOfTasks = 1;
@@ -116,6 +117,7 @@ public class WorkerJobListenerContainer implements FlowableWorkerContainer, Bean
                 return;
             }
             Assert.notNull(this.workerJobListener, "A " + FlowableWorkerJobListener.class.getName() + " implementation must be provided");
+            Assert.notNull(this.workerId, "A worker id must be provided");
             Assert.notNull(this.topic, "A topic must be provided");
             running = true;
 
@@ -186,6 +188,15 @@ public class WorkerJobListenerContainer implements FlowableWorkerContainer, Bean
     public void setTopic(String topic) {
         Assert.notNull(topic, "topic must not be null");
         this.topic = topic;
+    }
+
+    public String getWorkerId() {
+        return workerId;
+    }
+
+    public void setWorkerId(String workerId) {
+        Assert.notNull(workerId, "workerId must not be null");
+        this.workerId = workerId;
     }
 
     public Duration getLockDuration() {
@@ -263,6 +274,7 @@ public class WorkerJobListenerContainer implements FlowableWorkerContainer, Bean
 
         protected List<AcquiredExternalWorkerJob> doPoll() {
             return externalWorkerClient.createJobAcquireBuilder()
+                    .workerId(generateWorkerId())
                     .topic(topic)
                     .lockDuration(lockDuration)
                     .numberOfRetries(numberOfRetries)
@@ -355,6 +367,10 @@ public class WorkerJobListenerContainer implements FlowableWorkerContainer, Bean
                         .fail();
 
             }
+        }
+
+        protected String generateWorkerId() {
+            return concurrency == 1 ? workerId : workerId + ":" + index;
         }
 
         @Override
